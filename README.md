@@ -45,6 +45,10 @@ res <- get_places(state = "OH", county = "Cuyahoga", year = 2019,
 map_places(res)                                  # interactive; buttons switch tags
 map_places(res, basemap = "none")                # no background tiles
 map_places(res, "pharmacy", interactive = FALSE) # static ggplot2 map
+
+# High-quality export and comparisons (new features)
+export_map_hq(res, tag = "pharmacy", filename = "pharmacy.pdf", width = 7, height = 6)
+map_compare_dual_scale(res, tags = c("grocery", "pharmacy"))
 ```
 
 The interactive map draws the geography once and recolours it when you pick a
@@ -54,6 +58,65 @@ click lists every non-zero tag for that geography. `basemap` can be `"esri"`
 built-in options, but providers set their own terms, and some block embedded
 viewers: OpenStreetMap tiles are refused when no referrer is sent, and CARTO
 basemaps now require a key. Use `basemap = "none"` if tiles fail to load.
+
+## High-Quality Maps and Comparisons
+
+**New features** for publication-ready visualizations and indicator comparisons:
+
+### `export_map_hq()` - High-Resolution Static Maps
+
+Export maps to PNG, PDF, or SVG at publication quality for papers, presentations, and reports.
+
+```r
+# Publication-quality PDF (7" × 6", vector format)
+export_map_hq(res, tag = "pharmacy", 
+              filename = "pharmacy_map.pdf", width = 7, height = 6)
+
+# High-resolution PNG for printing (600 dpi)
+export_map_hq(res, tag = "grocery", format = "png", dpi = 600, width = 10, height = 8)
+
+# Batch export all tags
+export_map_hq(res, format = "png", dpi = 300, palette = "Blues")
+```
+
+Features:
+- **Multiple formats**: PNG (raster), PDF (vector), SVG (vector)
+- **Customizable resolution**: 72–600+ dpi for screen, web, print, or archive
+- **Flexible styling**: Custom dimensions and ColorBrewer palettes
+- **Batch processing**: Export multiple indicators with consistent settings
+- **File safety**: Interactive prompts prevent accidental overwrites
+
+### `map_compare_dual_scale()` - Side-by-Side Indicator Comparisons
+
+Create interactive or static maps with separate colour scales to compare multiple indicators and identify areas of unequal access.
+
+```r
+# Interactive side-by-side comparison (independent scales)
+map_compare_dual_scale(res, tags = c("grocery", "pharmacy"),
+                       names = c("Grocery Stores", "Pharmacies"))
+
+# Synchronized scales for direct numerical comparison
+map_compare_dual_scale(res, tags = c("grocery", "pharmacy"), 
+                       sync_scales = TRUE)
+
+# Static side-by-side maps with custom palettes
+map_compare_dual_scale(res, tags = c("grocery", "pharmacy"),
+                       interactive = FALSE, layout = "side",
+                       palettes = c("Greens", "Reds"))
+
+# Compare accessibility scores from calc_access()
+access <- calc_access(res, population = pop, catchment = 1)
+map_compare_dual_scale(access, tags = c("access_grocery", "access_pharmacy"))
+```
+
+Features:
+- **Interactive or static**: Leaflet maps with radio-button selection or ggplot2 facets
+- **Flexible layouts**: Side-by-side, vertical stack, or faceted
+- **Independent or synchronized scales**: Each indicator with its own scale, or both on the same scale
+- **Custom styling**: Display names, colour palettes, basemap options
+- **Works with all columns**: Place counts or accessibility scores from `calc_access()`
+
+See [NEW_FEATURES.md](NEW_FEATURES.md) for detailed documentation, examples, and use cases.
 
 ## Domain-Based Filtering
 
