@@ -130,8 +130,8 @@ get_places <- function(state = NULL,
     geom = planar_valid_4326(sf::st_geometry(boundaries))
   )
 
-  if (verbose && identical(api, "v2")) {
-    message(sprintf("ohsome v2 needs one request per geography per tag: %d requests.",
+  if (verbose) {
+    message(sprintf("ohsome needs one request per geography per tag: %d requests.",
                     n_geo * length(labels)))
   }
 
