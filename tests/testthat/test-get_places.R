@@ -7,8 +7,6 @@ test_that("get_places validates arguments before any network call", {
   expect_error(get_places(state = "OH", tags = "nope"), "Unknown tag")
   expect_error(get_places(state = "OH", domains = "nope"), "Unknown domain")
   expect_error(get_places(state = "OH", year = "20x9"), "four-digit year")
-  expect_error(get_places(state = "OH", chunk_size = 0), "chunk_size")
-  expect_error(get_places(state = "OH", api = "v2", api_key = ""), "API key")
 })
 
 test_that("live: Cuyahoga tracts", {

@@ -3,7 +3,22 @@
 `get_places()` counts OpenStreetMap places (grocery stores, pharmacies, parks,
 and the other SDOH place types in the bundled taxonomy) inside census tracts,
 block groups, or ZIP code tabulation areas, as of a chosen date, using the
-[ohsome API](https://docs.ohsome.org/).
+[ohsome API v2](https://docs.ohsome.org/ohsome-api/v2/).
+
+## Getting Started
+
+Before using osmplaces, you need a free API key from the ohsome API.
+
+**One-time setup:**
+
+```r
+# Get your free API key at: https://account.heigit.org/signup
+# Then save it with:
+osmplaces_api_key("your_api_key", install = TRUE)
+# Restart R and you're ready to go!
+```
+
+**Usage:**
 
 ```r
 library(osmplaces)
@@ -294,12 +309,14 @@ Things to know:
 
 ## ohsome API versions
 
-The keyless v1 API (`https://api.ohsome.org/v1`) shuts down on **2026-11-30**.
-Its replacement, v2, requires a free API key
-(<https://account.heigit.org/signup>) and accepts only one polygon per request,
-so `api = "v2"` makes one request per geography per tag. Pass the key with
-`api_key` or the `OHSOME_API_KEY` environment variable. Use
-`options(osmplaces.ohsome_url = ...)` to point at another server.
+osmplaces uses **API v2** only. The v1 API was shut down on November 30, 2026.
+
+API v2 requires a free API key from <https://account.heigit.org/signup>.
+Set your key with `osmplaces_api_key("your_key", install = TRUE)` and it will
+be used automatically for all osmplaces functions.
+
+To use a different ohsome API server, set
+`options(osmplaces.ohsome_url = "...")`.
 
 ## Notes
 

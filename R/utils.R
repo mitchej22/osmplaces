@@ -1,8 +1,7 @@
 `%||%` <- function(x, y) if (is.null(x)) y else x
 
-# Earliest date ohsome has OSM history for, and the announced end of the v1 API.
+# Earliest date ohsome has OSM history for.
 OHSOME_EARLIEST <- as.Date("2007-10-08")
-OHSOME_V1_SHUTDOWN <- as.Date("2026-11-30")
 
 # Run `expr` with s2 switched off so sf uses planar GEOS operations. TIGER
 # polygons often fail s2's stricter validity checks.

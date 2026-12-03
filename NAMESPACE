@@ -3,4 +3,5 @@
 export(calc_access)
 export(get_places)
 export(map_places)
+export(osmplaces_api_key)
 export(places_taxonomy)

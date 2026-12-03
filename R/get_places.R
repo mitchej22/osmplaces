@@ -1,8 +1,20 @@
 #' Count OpenStreetMap places by census geography
 #'
-#' Uses the ohsome API to count OpenStreetMap features from the SDOH place-type
-#' taxonomy (see [places_taxonomy()]) inside census tracts, block groups, or
-#' ZIP code tabulation areas, as of a given date.
+#' Uses the ohsome API v2 to count OpenStreetMap features from the SDOH 
+#' place-type taxonomy (see [places_taxonomy()]) inside census tracts, block 
+#' groups, or ZIP code tabulation areas, as of a given date.
+#'
+#' @section Getting started:
+#' Before using this function, you must set up your free OHSOME API key:
+#'
+#' ```r
+#' # One-time setup (saves to ~/.Renviron, persists across sessions)
+#' osmplaces_api_key("your_key", install = TRUE)
+#'
+#' # Get your free key at: https://account.heigit.org/signup
+#' ```
+#'
+#' Then `get_places()` will work normally without needing to pass the key.
 #'
 #' @section Choosing the area of interest:
 #' Supply either `state` (optionally with `county`) or `bbox`.
@@ -13,13 +25,6 @@
 #' For `geography = "zip_code"` with a state or county, a ZCTA is kept when its
 #' representative point falls inside the area. ZCTAs approximate, but are not
 #' identical to, USPS ZIP codes.
-#'
-#' @section ohsome API versions:
-#' `api = "v1"` sends many polygons per request and needs no key, but the v1
-#' service is scheduled to shut down on 2026-11-30. `api = "v2"` needs a free
-#' API key (`api_key` or the `OHSOME_API_KEY` environment variable) and accepts
-#' only one polygon per request, so it issues one request per geography per tag.
-#' Set `options(osmplaces.ohsome_url = "...")` to use a different server.
 #'
 #' @section Counting caveats:
 #' Counts are numbers of OSM elements matching each taxonomy entry. The same
@@ -52,9 +57,6 @@
 #'   large.
 #' @param drop_water Drop geographies with zero land area (such as the Lake Erie
 #'   tracts)?
-#' @param api ohsome API version, `"v1"` or `"v2"`.
-#' @param api_key ohsome API key, required for `api = "v2"`.
-#' @param chunk_size Number of polygons per request for `api = "v1"`.
 #' @param verbose Print progress messages?
 #'
 #' @return A data frame with one row per geography: a `geoid` column and one
@@ -66,6 +68,10 @@
 #'
 #' @examples
 #' \dontrun{
+#' # First, set your API key (one-time setup)
+#' osmplaces_api_key("your_key", install = TRUE)
+#'
+#' # Then use get_places() normally
 #' get_places(
 #'   state = "OH", county = "Cuyahoga", year = "2019",
 #'   tags = "all", geography = "block_group"
@@ -94,11 +100,7 @@ get_places <- function(state = NULL,
                        boundary_year = NULL,
                        cb = NULL,
                        drop_water = TRUE,
-                       api = c("v1", "v2"),
-                       api_key = NULL,
-                       chunk_size = 250L,
                        verbose = TRUE) {
-  api <- match.arg(api)
   geography <- normalize_geography(geography)
   date <- resolve_date(year)
   validate_aoi_args(state, county, bbox)
@@ -113,13 +115,8 @@ get_places <- function(state = NULL,
 
   if (is.null(boundary_year)) boundary_year <- default_boundary_year(date)
   if (is.null(cb)) cb <- identical(geography, "zip_code")
-  chunk_size <- as.integer(chunk_size)
-  if (length(chunk_size) != 1L || is.na(chunk_size) || chunk_size < 1L) {
-    stop("`chunk_size` must be a positive integer.", call. = FALSE)
-  }
 
-  client <- ohsome_client(api = api, api_key = api_key,
-                          chunk_size = chunk_size, verbose = verbose)
+  client <- ohsome_client(verbose = verbose)
 
   if (verbose) message(sprintf("Fetching %s boundaries (TIGER %s)...",
                                geography, boundary_year))

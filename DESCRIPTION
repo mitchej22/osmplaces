@@ -1,6 +1,6 @@
 Package: osmplaces
 Title: Aggregate OpenStreetMap Place Counts for Census Geographies
-Version: 0.0.0.9000
+Version: 1.0.0
 Authors@R: 
     person("First", "Last", , "you@example.com", role = c("aut", "cre"))
 Description: Counts OpenStreetMap places (grocery stores, pharmacies, parks,
